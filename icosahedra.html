@@ -1885,58 +1885,48 @@ document.addEventListener("DOMContentLoaded", function() {
     return { unprimed: unprimed, primed: primed, maxShell: maxShell };
   }
 
-  function buildDiagramSVG(parsed, isThumb) {
+  function buildDiagramHTML(parsed, isThumb) {
     const idx = Math.min(parsed.maxShell, shellRadii.length - 1);
     const extent = shellRadii.slice(idx, idx + 1).pop() || 25;
-    const strokeW = isThumb ? (extent / 40) : (extent / 140);
-    const lineW = isThumb ? (extent / 65) : (extent / 200);
+    const strokeW = (isThumb ? (extent / 40) : (extent / 140)).toFixed(2);
+    const lineW = (isThumb ? (extent / 65) : (extent / 200)).toFixed(2);
+    const size = isThumb ? "52" : "420";
+    const clsName = isThumb ? "diag-thumb" : "diag-modal-svg";
 
-    const svgNS = "http://w3.org";
-    const svg = document.createElementNS(svgNS, "svg");
-    svg.setAttribute("xmlns", svgNS);
-    svg.setAttribute("width", isThumb ? "52" : "420");
-    svg.setAttribute("height", isThumb ? "52" : "420");
-    svg.setAttribute("viewBox", (-extent) + " " + (-extent) + " " + (extent * 2) + " " + (extent * 2));
-    svg.setAttribute("class", isThumb ? "diag-thumb" : "diag-modal-svg");
-
-    const regionsG = document.createElementNS(svgNS, "g");
+    let svgBody = "";
 
     regionKeys.forEach(function(regName) {
       const shellNum = parseInt(regName, 10);
       if (shellNum > parsed.maxShell) return;
 
-      let cls = "region-unused";
-      if (parsed.unprimed.has(regName)) cls = "region-unprimed";
-      else if (parsed.primed.has(regName)) cls = "region-primed";
+      let fill = "#fafafa";
+      let stroke = "#999";
+      if (parsed.unprimed.has(regName)) {
+        fill = "#4a90e2";
+        stroke = "#222";
+      } else if (parsed.primed.has(regName)) {
+        fill = "#f5a623";
+        stroke = "#222";
+      }
 
-      const polyStrings = Reflect.get(regionPolys, regName);
-      if (!polyStrings) return;
+      const polyStrings = Object.getOwnPropertyDescriptor(regionPolys, regName);
+      if (!polyStrings || !polyStrings.value) return;
 
-      polyStrings.forEach(function(ptStr) {
-        const poly = document.createElementNS(svgNS, "polygon");
-        poly.setAttribute("points", ptStr);
-        poly.setAttribute("class", cls);
-        poly.setAttribute("stroke-width", strokeW.toFixed(2));
-        regionsG.appendChild(poly);
+      polyStrings.value.forEach(function(ptStr) {
+        svgBody += '<polygon points="' + ptStr + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + strokeW + '" />';
       });
     });
-    svg.appendChild(regionsG);
 
-    const linesG = document.createElementNS(svgNS, "g");
     rawLines.forEach(function(lineStr) {
       const parts = lineStr.split(",");
-      const line = document.createElementNS(svgNS, "line");
-      line.setAttribute("x1", parts.slice(0, 1).pop());
-      line.setAttribute("y1", parts.slice(1, 2).pop());
-      line.setAttribute("x2", parts.slice(2, 3).pop());
-      line.setAttribute("y2", parts.slice(3, 4).pop());
-      line.setAttribute("class", "grid-line");
-      line.setAttribute("stroke-width", lineW.toFixed(2));
-      linesG.appendChild(line);
+      svgBody += '<line x1="' + parts.slice(0, 1).pop() + '" y1="' + parts.slice(1, 2).pop() +
+                 '" x2="' + parts.slice(2, 3).pop() + '" y2="' + parts.slice(3, 4).pop() +
+                 '" stroke="#333" stroke-opacity="0.3" stroke-width="' + lineW + '" />';
     });
-    svg.appendChild(linesG);
 
-    return svg;
+    return '<svg xmlns="http://w3.org" width="' + size + '" height="' + size +
+           '" viewBox="' + (-extent) + ' ' + (-extent) + ' ' + (extent * 2) + ' ' + (extent * 2) +
+           '" class="' + clsName + '">' + svgBody + '</svg>';
   }
 
   const modal = document.getElementById("diagModal");
@@ -1962,19 +1952,15 @@ document.addEventListener("DOMContentLoaded", function() {
     const linkCell = cells.item(4);
 
     const parsed = parseFaceNotation(faceNotation);
-    const thumbSvg = buildDiagramSVG(parsed, true);
-    thumbSvg.setAttribute("title", "View diagram for " + cellNotation);
+    linkCell.innerHTML = buildDiagramHTML(parsed, true);
+    linkCell.title = "View diagram for " + cellNotation;
 
-    thumbSvg.addEventListener("click", function() {
+    linkCell.addEventListener("click", function() {
       modalTitle.textContent = "Stellation: " + cellNotation;
       modalSub.textContent = "Visible Faces: " + faceNotation;
-      modalContainer.innerHTML = "";
-      modalContainer.appendChild(buildDiagramSVG(parsed, false));
+      modalContainer.innerHTML = buildDiagramHTML(parsed, false);
       modal.classList.add("open");
     });
-
-    linkCell.innerHTML = "";
-    linkCell.appendChild(thumbSvg);
   });
 });
 </script>
