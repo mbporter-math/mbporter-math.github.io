@@ -1743,15 +1743,14 @@
     </div>
 
 <!-- Stellation Diagram Styles & Modal Viewer -->
-<!-- Stellation Diagram Styles & Modal Viewer -->
 <style>
   .diag-thumb {
-    width: 48px;
-    height: 48px;
+    width: 52px;
+    height: 52px;
     cursor: pointer;
     border: 1px solid #ddd;
     border-radius: 4px;
-    background: #fff;
+    background: #fafafa;
     display: inline-block;
     vertical-align: middle;
     transition: transform 0.15s ease, border-color 0.15s ease;
@@ -1796,17 +1795,19 @@
   .diag-close:hover { color: #000; }
   .diag-modal-svg {
     width: 100%;
-    max-width: 420px;
+    max-width: 440px;
     height: auto;
     margin: 12px auto;
     display: block;
     background: #fafafa;
-    border: 1px solid #eee;
+    border: 1px solid #e0e0e0;
     border-radius: 6px;
   }
-  .region-active { fill: #f5a623; stroke: #222; stroke-linejoin: miter; }
-  .region-inactive { fill: #e8f1fb; stroke: #888; stroke-linejoin: miter; }
-  .grid-line { stroke: #333; stroke-opacity: 0.35; pointer-events: none; }
+  /* Warm orange for inner faces, Cool blue for outer faces */
+  .region-primed   { fill: #f5a623; stroke: #222; stroke-linejoin: miter; }
+  .region-unprimed { fill: #4a90e2; stroke: #222; stroke-linejoin: miter; }
+  .region-unused   { fill: #fafafa; stroke: #888; stroke-linejoin: miter; }
+  .grid-line       { stroke: #333; stroke-opacity: 0.35; pointer-events: none; }
 </style>
 
 <div id="diagModal" class="diag-modal" role="dialog" aria-modal="true">
@@ -1819,132 +1820,122 @@
 </div>
 
 <script>
-(function() {
-  const r = 15 / Math.sqrt(3);
-  const phi = (1 + Math.sqrt(5)) / 2;
-  const alpha = Math.atan(Math.sqrt(3 / 5)) * (180 / Math.PI);
-  const beta = 60 - alpha;
+document.addEventListener("DOMContentLoaded", function() {
+  const rawLines = new Array(
+    "-201.41,-230.13,98.59,289.49",
+    "201.41,-230.13,-98.59,289.49",
+    "-265.55,143.22,289.82,-83.86",
+    "265.55,143.22,-289.82,-83.86",
+    "300.0,-59.36,-300.0,-59.36",
+    "8.74,-301.58,-72.28,292.92",
+    "-256.81,158.36,217.54,-209.06",
+    "-8.74,-301.58,72.28,292.92",
+    "256.81,158.36,-217.54,-209.06",
+    "24.63,299.42,-56.4,-295.09",
+    "271.62,-128.38,-283.75,98.7",
+    "142.5,-264.14,-157.5,255.48",
+    "-24.63,299.42,56.4,-295.09",
+    "-271.62,-128.38,283.75,98.7",
+    "-142.5,-264.14,157.5,255.48",
+    "246.99,-171.04,-227.35,196.39",
+    "-246.99,-171.04,227.35,196.39",
+    "300.0,8.66,-300.0,8.66"
+  );
 
-  const d0 = r;
-  const d1 = r * (phi + 1) / Math.sqrt(2);
-  const d2 = 2 * d1;
-  const d3 = r * (3 * phi + 2);
-
-  const lines = new Array();
-  for (let rot = 0; rot < 360; rot += 120) {
-    const specs = new Array(
-      new Array(90 + rot, d0),
-      new Array(270 + rot, d3),
-      new Array(90 - alpha + rot, d1),
-      new Array(90 + alpha + rot, d1),
-      new Array(90 - beta + rot, d2),
-      new Array(90 + beta + rot, d2)
-    );
-    specs.forEach(pair => {
-      const deg = pair.at(0);
-      const dist = pair.at(1);
-      const rad = (deg * Math.PI) / 180;
-      const nx = Math.cos(rad), ny = Math.sin(rad);
-      const px = nx * dist, py = ny * dist;
-      const dx = -ny, dy = nx;
-      lines.push({
-        x1: px - dx * 250,
-        y1: py - dy * 250,
-        x2: px + dx * 250,
-        y2: py + dy * 250
-      });
-    });
-  }
-
-  // Polygon coordinates stored as SVG points strings
   const regionPolys = {
-    "0": new Array(
-      "0,-17.3205 15,8.6603 -15,8.6603"
-    ),
-    "1": new Array(
-      "-15,8.6603 15,8.6603 0,20.2792",
-      "15,8.6603 0,-17.3205 17.5623,-10.1396",
-      "0,-17.3205 -15,8.6603 -17.5623,-10.1396"
-    )
+    "0": new Array("-15.000,8.660 15.000,8.660 0.000,-17.321"),
+    "1": new Array("-17.562,-10.140 -15.000,8.660 0.000,-17.321", "-15.000,8.660 0.000,20.279 15.000,8.660", "15.000,8.660 17.562,-10.140 0.000,-17.321"),
+    "2L": new Array("-15.000,8.660 -17.562,-10.140 -31.771,-4.330", "12.135,29.679 15.000,8.660 0.000,20.279", "19.635,-25.349 0.000,-17.321 17.562,-10.140"),
+    "2R": new Array("-19.635,-25.349 -17.562,-10.140 0.000,-17.321", "17.562,-10.140 15.000,8.660 31.771,-4.330", "-15.000,8.660 -12.135,29.679 0.000,20.279"),
+    "3L": new Array("-24.271,24.717 -12.135,29.679 -15.000,8.660", "-9.271,-33.378 -19.635,-25.349 0.000,-17.321", "33.541,8.660 31.771,-4.330 15.000,8.660"),
+    "3R": new Array("-31.771,-4.330 -33.541,8.660 -15.000,8.660", "12.135,29.679 24.271,24.717 15.000,8.660", "19.635,-25.349 9.271,-33.378 0.000,-17.321"),
+    "4": new Array("-30.000,-17.321 -31.771,-4.330 -17.562,-10.140 -19.635,-25.349", "0.000,34.641 12.135,29.679 0.000,20.279 -12.135,29.679", "31.771,-4.330 30.000,-17.321 19.635,-25.349 17.562,-10.140"),
+    "5": new Array("24.271,24.717 35.125,20.279 33.541,8.660 15.000,8.660", "-35.125,20.279 -24.271,24.717 -15.000,8.660 -33.541,8.660", "0.000,-40.558 -9.271,-33.378 0.000,-17.321 9.271,-33.378"),
+    "6L": new Array("12.135,29.679 0.000,34.641 10.854,39.079", "-31.771,-4.330 -30.000,-17.321 -39.271,-10.140", "30.000,-17.321 28.416,-28.939 19.635,-25.349"),
+    "6R": new Array("-28.416,-28.939 -30.000,-17.321 -19.635,-25.349", "-10.854,39.079 0.000,34.641 -12.135,29.679", "30.000,-17.321 31.771,-4.330 39.271,-10.140"),
+    "7L": new Array("-12.135,29.679 -24.271,24.717 -39.271,50.698", "-24.271,-59.358 -19.635,-25.349 -9.271,-33.378", "31.771,-4.330 33.541,8.660 63.541,8.660"),
+    "7R": new Array("24.271,24.717 12.135,29.679 39.271,50.698", "-63.541,8.660 -33.541,8.660 -31.771,-4.330", "24.271,-59.358 9.271,-33.378 19.635,-25.349"),
+    "8L": new Array("-63.541,8.660 -31.771,-4.330 -39.271,-10.140", "10.854,39.079 39.271,50.698 12.135,29.679", "28.416,-28.939 24.271,-59.358 19.635,-25.349"),
+    "8R": new Array("-24.271,-59.358 -28.416,-28.939 -19.635,-25.349", "-39.271,50.698 -10.854,39.079 -12.135,29.679", "63.541,8.660 39.271,-10.140 31.771,-4.330"),
+    "9L": new Array("-9.271,-33.378 0.000,-40.558 -24.271,-59.358", "-39.271,50.698 -24.271,24.717 -35.125,20.279", "35.125,20.279 63.541,8.660 33.541,8.660"),
+    "9R": new Array("35.125,20.279 24.271,24.717 39.271,50.698", "-63.541,8.660 -35.125,20.279 -33.541,8.660", "24.271,-59.358 0.000,-40.558 9.271,-33.378"),
+    "10": new Array("-63.541,8.660 -39.271,50.698 -35.125,20.279", "39.271,50.698 63.541,8.660 35.125,20.279", "24.271,-59.358 -24.271,-59.358 0.000,-40.558"),
+    "11": new Array("-102.812,-59.358 -39.271,-10.140 -30.000,-17.321 -28.416,-28.939", "0.000,118.717 10.854,39.079 0.000,34.641 -10.854,39.079", "28.416,-28.939 30.000,-17.321 39.271,-10.140 102.812,-59.358"),
+    "12L": new Array("-102.812,-59.358 -63.541,8.660 -39.271,-10.140", "0.000,118.717 39.271,50.698 10.854,39.079", "102.812,-59.358 24.271,-59.358 28.416,-28.939"),
+    "12R": new Array("63.541,8.660 102.812,-59.358 39.271,-10.140", "-102.812,-59.358 -28.416,-28.939 -24.271,-59.358", "-39.271,50.698 0.000,118.717 -10.854,39.079"),
+    "13": new Array("-39.271,50.698 -63.541,8.660 -205.623,118.717", "63.541,8.660 39.271,50.698 205.623,118.717", "-24.271,-59.358 24.271,-59.358 0.000,-237.433")
   };
+
+  const shellRadii = new Array(20, 23, 35, 38, 38, 44, 44, 69, 69, 69, 69, 126, 126, 250);
 
   function parseFaceNotation(text) {
     const clean = text.trim();
-    if (!clean || clean === "(none)") return new Set();
-    const tokens = clean.split(/\s+/);
-    const active = new Set();
-    tokens.forEach(tok => {
+    const unprimed = new Set();
+    const primed = new Set();
+    let maxShell = 0;
+
+    if (!clean || clean === "(none)") {
+      return { unprimed, primed, maxShell: 0 };
+    }
+
+    clean.split(/\s+/).forEach(tok => {
+      const isPrimed = tok.indexOf("'") !== -1;
       const base = tok.replace(/'/g, "");
+      const num = parseInt(base, 10);
+      if (!isNaN(num) && num > maxShell) maxShell = num;
+
+      const target = isPrimed ? primed : unprimed;
       if (base.endsWith("L") || base.endsWith("R")) {
-        active.add(base);
+        target.add(base);
       } else {
-        active.add(base);
-        active.add(base + "L");
-        active.add(base + "R");
+        target.add(base);
+        target.add(base + "L");
+        target.add(base + "R");
       }
     });
-    return active;
+
+    return { unprimed, primed, maxShell };
   }
 
-  const shellRadii = new Array(21, 24, 34, 42, 48, 56, 62, 72, 78, 86, 94, 102, 112, 124);
-
-  function getMaxExtent(activeSet) {
-    if (activeSet.size === 0) return 21;
-    let maxShell = 0;
-    activeSet.forEach(reg => {
-      const num = parseInt(reg, 10);
-      if (!isNaN(num) && num > maxShell) maxShell = num;
-    });
-    const idx = Math.min(maxShell, shellRadii.length - 1);
-    return shellRadii.at(idx) || 75;
-  }
-
-  function buildDiagramSVG(activeSet, isThumb) {
-    const extent = getMaxExtent(activeSet);
-    const strokeW = isThumb ? (extent / 35) : (extent / 130);
-    const lineW = isThumb ? (extent / 55) : (extent / 180);
+  function buildDiagramSVG(parsed, isThumb) {
+    const idx = Math.min(parsed.maxShell, shellRadii.length - 1);
+    const extent = shellRadii.slice(idx, idx + 1).pop() || 25;
+    const strokeW = isThumb ? (extent / 40) : (extent / 140);
+    const lineW = isThumb ? (extent / 65) : (extent / 200);
 
     const svgNS = "http://w3.org";
     const svg = document.createElementNS(svgNS, "svg");
     svg.setAttribute("viewBox", `${-extent} ${-extent} ${extent * 2} ${extent * 2}`);
     svg.setAttribute("class", isThumb ? "diag-thumb" : "diag-modal-svg");
 
-    const defs = document.createElementNS(svgNS, "defs");
-    svg.appendChild(defs);
-
     const regionsG = document.createElementNS(svgNS, "g");
-    let clipIdx = 0;
 
     Object.entries(regionPolys).forEach(([regName, polyStrings]) => {
-      const isActive = activeSet.has(regName);
+      const shellNum = parseInt(regName, 10);
+      if (shellNum > parsed.maxShell) return;
+
+      let cls = "region-unused";
+      if (parsed.unprimed.has(regName)) cls = "region-unprimed";
+      else if (parsed.primed.has(regName)) cls = "region-primed";
+
       polyStrings.forEach(ptStr => {
-        const clipId = `c-${isThumb ? "t" : "m"}-${Math.random().toString(36).slice(2, 7)}-${clipIdx++}`;
-
-        const cp = document.createElementNS(svgNS, "clipPath");
-        cp.setAttribute("id", clipId);
-        cp.setAttribute("clipPathUnits", "userSpaceOnUse");
-        const cpPoly = document.createElementNS(svgNS, "polygon");
-        cpPoly.setAttribute("points", ptStr);
-        cp.appendChild(cpPoly);
-        defs.appendChild(cp);
-
         const poly = document.createElementNS(svgNS, "polygon");
         poly.setAttribute("points", ptStr);
-        poly.setAttribute("clip-path", `url(#${clipId})`);
-        poly.setAttribute("class", isActive ? "region-active" : "region-inactive");
-        poly.setAttribute("stroke-width", (strokeW * 2).toFixed(2));
+        poly.setAttribute("class", cls);
+        poly.setAttribute("stroke-width", strokeW.toFixed(2));
         regionsG.appendChild(poly);
       });
     });
     svg.appendChild(regionsG);
 
     const linesG = document.createElementNS(svgNS, "g");
-    lines.forEach(l => {
+    rawLines.forEach(lineStr => {
+      const parts = lineStr.split(",");
       const line = document.createElementNS(svgNS, "line");
-      line.setAttribute("x1", l.x1.toFixed(2));
-      line.setAttribute("y1", l.y1.toFixed(2));
-      line.setAttribute("x2", l.x2.toFixed(2));
-      line.setAttribute("y2", l.y2.toFixed(2));
+      line.setAttribute("x1", parts.slice(0, 1).pop());
+      line.setAttribute("y1", parts.slice(1, 2).pop());
+      line.setAttribute("x2", parts.slice(2, 3).pop());
+      line.setAttribute("y2", parts.slice(3, 4).pop());
       line.setAttribute("class", "grid-line");
       line.setAttribute("stroke-width", lineW.toFixed(2));
       linesG.appendChild(line);
@@ -1963,7 +1954,6 @@
   modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") modal.classList.remove("open"); });
 
-  // Targets any table's rows automatically
   document.querySelectorAll("table tr").forEach(row => {
     const cells = row.querySelectorAll("td");
     if (cells.length < 5) return;
@@ -1971,22 +1961,22 @@
     const faceNotation = cells.item(1).textContent.trim();
     const linkCell = cells.item(4);
 
-    const activeSet = parseFaceNotation(faceNotation);
-    const thumbSvg = buildDiagramSVG(activeSet, true);
+    const parsed = parseFaceNotation(faceNotation);
+    const thumbSvg = buildDiagramSVG(parsed, true);
     thumbSvg.setAttribute("title", `View diagram for ${cellNotation}`);
 
     thumbSvg.addEventListener("click", () => {
       modalTitle.textContent = `Stellation: ${cellNotation}`;
       modalSub.textContent = `Visible Faces: ${faceNotation}`;
       modalContainer.innerHTML = "";
-      modalContainer.appendChild(buildDiagramSVG(activeSet, false));
+      modalContainer.appendChild(buildDiagramSVG(parsed, false));
       modal.classList.add("open");
     });
 
     linkCell.innerHTML = "";
     linkCell.appendChild(thumbSvg);
   });
-})();
+});
 </script>
 
 </body>
