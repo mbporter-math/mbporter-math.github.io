@@ -1753,11 +1753,10 @@
     background: #fafafa;
     display: inline-block;
     vertical-align: middle;
-    transition: transform 0.15s ease, border-color 0.15s ease;
   }
   .diag-thumb:hover {
-    transform: scale(1.12);
     border-color: #0066cc;
+    transform: scale(1.1);
   }
   .diag-modal {
     display: none;
@@ -1768,9 +1767,7 @@
     align-items: center;
     justify-content: center;
   }
-  .diag-modal.open {
-    display: flex;
-  }
+  .diag-modal.open { display: flex; }
   .diag-modal-card {
     background: #fff;
     padding: 24px;
@@ -1779,40 +1776,35 @@
     width: 90%;
     text-align: center;
     position: relative;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
   }
   .diag-close {
     position: absolute;
     top: 12px;
     right: 16px;
     font-size: 26px;
-    line-height: 1;
     cursor: pointer;
-    color: #555;
     border: none;
     background: none;
   }
-  .diag-close:hover { color: #000; }
   .diag-modal-svg {
-    width: 100%;
-    max-width: 440px;
-    height: auto;
+    width: 420px;
+    height: 420px;
+    max-width: 100%;
     margin: 12px auto;
     display: block;
     background: #fafafa;
     border: 1px solid #e0e0e0;
-    border-radius: 6px;
   }
-  /* Warm orange for inner faces, Cool blue for outer faces */
-  .region-primed   { fill: #f5a623; stroke: #222; stroke-linejoin: miter; }
-  .region-unprimed { fill: #4a90e2; stroke: #222; stroke-linejoin: miter; }
-  .region-unused   { fill: #fafafa; stroke: #888; stroke-linejoin: miter; }
-  .grid-line       { stroke: #333; stroke-opacity: 0.35; pointer-events: none; }
+  /* Blue for unprimed (outside), Orange for primed (inside) */
+  .region-unprimed { fill: #4a90e2; stroke: #222; }
+  .region-primed   { fill: #f5a623; stroke: #222; }
+  .region-unused   { fill: #fafafa; stroke: #999; }
+  .grid-line       { stroke: #333; stroke-opacity: 0.3; pointer-events: none; }
 </style>
 
-<div id="diagModal" class="diag-modal" role="dialog" aria-modal="true">
+<div id="diagModal" class="diag-modal">
   <div class="diag-modal-card">
-    <button id="diagClose" class="diag-close" aria-label="Close">&times;</button>
+    <button id="diagClose" class="diag-close">&times;</button>
     <h3 id="diagTitle" style="margin: 0 0 6px 0;"></h3>
     <p id="diagSubtitle" style="margin: 0 0 10px 0; color: #555; font-family: monospace;"></p>
     <div id="diagFullContainer"></div>
@@ -1820,31 +1812,17 @@
 </div>
 
 <script>
-window.onerror = function(msg, url, lineNo) {
-  alert("Script error on line " + lineNo + ": " + msg);
-  return false;
-};
-
 document.addEventListener("DOMContentLoaded", function() {
   const rawLines = new Array(
-    "-201.41,-230.13,98.59,289.49",
-    "201.41,-230.13,-98.59,289.49",
-    "-265.55,143.22,289.82,-83.86",
-    "265.55,143.22,-289.82,-83.86",
-    "300.0,-59.36,-300.0,-59.36",
-    "8.74,-301.58,-72.28,292.92",
-    "-256.81,158.36,217.54,-209.06",
-    "-8.74,-301.58,72.28,292.92",
-    "256.81,158.36,-217.54,-209.06",
-    "24.63,299.42,-56.4,-295.09",
-    "271.62,-128.38,-283.75,98.7",
-    "142.5,-264.14,-157.5,255.48",
-    "-24.63,299.42,56.4,-295.09",
-    "-271.62,-128.38,283.75,98.7",
-    "-142.5,-264.14,157.5,255.48",
-    "246.99,-171.04,-227.35,196.39",
-    "-246.99,-171.04,227.35,196.39",
-    "300.0,8.66,-300.0,8.66"
+    "-201.41,-230.13,98.59,289.49", "201.41,-230.13,-98.59,289.49",
+    "-265.55,143.22,289.82,-83.86", "265.55,143.22,-289.82,-83.86",
+    "300.0,-59.36,-300.0,-59.36", "8.74,-301.58,-72.28,292.92",
+    "-256.81,158.36,217.54,-209.06", "-8.74,-301.58,72.28,292.92",
+    "256.81,158.36,-217.54,-209.06", "24.63,299.42,-56.4,-295.09",
+    "271.62,-128.38,-283.75,98.7", "142.5,-264.14,-157.5,255.48",
+    "-24.63,299.42,56.4,-295.09", "-271.62,-128.38,283.75,98.7",
+    "-142.5,-264.14,157.5,255.48", "246.99,-171.04,-227.35,196.39",
+    "-246.99,-171.04,227.35,196.39", "300.0,8.66,-300.0,8.66"
   );
 
   const regionPolys = {
@@ -1976,7 +1954,7 @@ document.addEventListener("DOMContentLoaded", function() {
     if (e.key === "Escape") modal.classList.remove("open");
   });
 
-  document.querySelectorAll("table tr").forEach(function(row) {
+  document.querySelectorAll(".census-table tbody tr").forEach(function(row) {
     const cells = row.querySelectorAll("td");
     if (cells.length < 5) return;
     const cellNotation = cells.item(0).textContent.trim();
