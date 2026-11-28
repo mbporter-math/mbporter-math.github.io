@@ -1820,180 +1820,184 @@
 </div>
 
 <script>
+window.onerror = function(msg, url, lineNo) {
+  alert("Script error on line " + lineNo + ": " + msg);
+  return false;
+};
+
 document.addEventListener("DOMContentLoaded", function() {
-  try {
-    const rawLines = new Array(
-      "-201.41,-230.13,98.59,289.49",
-      "201.41,-230.13,-98.59,289.49",
-      "-265.55,143.22,289.82,-83.86",
-      "265.55,143.22,-289.82,-83.86",
-      "300.0,-59.36,-300.0,-59.36",
-      "8.74,-301.58,-72.28,292.92",
-      "-256.81,158.36,217.54,-209.06",
-      "-8.74,-301.58,72.28,292.92",
-      "256.81,158.36,-217.54,-209.06",
-      "24.63,299.42,-56.4,-295.09",
-      "271.62,-128.38,-283.75,98.7",
-      "142.5,-264.14,-157.5,255.48",
-      "-24.63,299.42,56.4,-295.09",
-      "-271.62,-128.38,283.75,98.7",
-      "-142.5,-264.14,157.5,255.48",
-      "246.99,-171.04,-227.35,196.39",
-      "-246.99,-171.04,227.35,196.39",
-      "300.0,8.66,-300.0,8.66"
-    );
+  const rawLines = new Array(
+    "-201.41,-230.13,98.59,289.49",
+    "201.41,-230.13,-98.59,289.49",
+    "-265.55,143.22,289.82,-83.86",
+    "265.55,143.22,-289.82,-83.86",
+    "300.0,-59.36,-300.0,-59.36",
+    "8.74,-301.58,-72.28,292.92",
+    "-256.81,158.36,217.54,-209.06",
+    "-8.74,-301.58,72.28,292.92",
+    "256.81,158.36,-217.54,-209.06",
+    "24.63,299.42,-56.4,-295.09",
+    "271.62,-128.38,-283.75,98.7",
+    "142.5,-264.14,-157.5,255.48",
+    "-24.63,299.42,56.4,-295.09",
+    "-271.62,-128.38,283.75,98.7",
+    "-142.5,-264.14,157.5,255.48",
+    "246.99,-171.04,-227.35,196.39",
+    "-246.99,-171.04,227.35,196.39",
+    "300.0,8.66,-300.0,8.66"
+  );
 
-    const regionPolys = {
-      "0": new Array("-15.000,8.660 15.000,8.660 0.000,-17.321"),
-      "1": new Array("-17.562,-10.140 -15.000,8.660 0.000,-17.321", "-15.000,8.660 0.000,20.279 15.000,8.660", "15.000,8.660 17.562,-10.140 0.000,-17.321"),
-      "2L": new Array("-15.000,8.660 -17.562,-10.140 -31.771,-4.330", "12.135,29.679 15.000,8.660 0.000,20.279", "19.635,-25.349 0.000,-17.321 17.562,-10.140"),
-      "2R": new Array("-19.635,-25.349 -17.562,-10.140 0.000,-17.321", "17.562,-10.140 15.000,8.660 31.771,-4.330", "-15.000,8.660 -12.135,29.679 0.000,20.279"),
-      "3L": new Array("-24.271,24.717 -12.135,29.679 -15.000,8.660", "-9.271,-33.378 -19.635,-25.349 0.000,-17.321", "33.541,8.660 31.771,-4.330 15.000,8.660"),
-      "3R": new Array("-31.771,-4.330 -33.541,8.660 -15.000,8.660", "12.135,29.679 24.271,24.717 15.000,8.660", "19.635,-25.349 9.271,-33.378 0.000,-17.321"),
-      "4": new Array("-30.000,-17.321 -31.771,-4.330 -17.562,-10.140 -19.635,-25.349", "0.000,34.641 12.135,29.679 0.000,20.279 -12.135,29.679", "31.771,-4.330 30.000,-17.321 19.635,-25.349 17.562,-10.140"),
-      "5": new Array("24.271,24.717 35.125,20.279 33.541,8.660 15.000,8.660", "-35.125,20.279 -24.271,24.717 -15.000,8.660 -33.541,8.660", "0.000,-40.558 -9.271,-33.378 0.000,-17.321 9.271,-33.378"),
-      "6L": new Array("12.135,29.679 0.000,34.641 10.854,39.079", "-31.771,-4.330 -30.000,-17.321 -39.271,-10.140", "30.000,-17.321 28.416,-28.939 19.635,-25.349"),
-      "6R": new Array("-28.416,-28.939 -30.000,-17.321 -19.635,-25.349", "-10.854,39.079 0.000,34.641 -12.135,29.679", "30.000,-17.321 31.771,-4.330 39.271,-10.140"),
-      "7L": new Array("-12.135,29.679 -24.271,24.717 -39.271,50.698", "-24.271,-59.358 -19.635,-25.349 -9.271,-33.378", "31.771,-4.330 33.541,8.660 63.541,8.660"),
-      "7R": new Array("24.271,24.717 12.135,29.679 39.271,50.698", "-63.541,8.660 -33.541,8.660 -31.771,-4.330", "24.271,-59.358 9.271,-33.378 19.635,-25.349"),
-      "8L": new Array("-63.541,8.660 -31.771,-4.330 -39.271,-10.140", "10.854,39.079 39.271,50.698 12.135,29.679", "28.416,-28.939 24.271,-59.358 19.635,-25.349"),
-      "8R": new Array("-24.271,-59.358 -28.416,-28.939 -19.635,-25.349", "-39.271,50.698 -10.854,39.079 -12.135,29.679", "63.541,8.660 39.271,-10.140 31.771,-4.330"),
-      "9L": new Array("-9.271,-33.378 0.000,-40.558 -24.271,-59.358", "-39.271,50.698 -24.271,24.717 -35.125,20.279", "35.125,20.279 63.541,8.660 33.541,8.660"),
-      "9R": new Array("35.125,20.279 24.271,24.717 39.271,50.698", "-63.541,8.660 -35.125,20.279 -33.541,8.660", "24.271,-59.358 0.000,-40.558 9.271,-33.378"),
-      "10": new Array("-63.541,8.660 -39.271,50.698 -35.125,20.279", "39.271,50.698 63.541,8.660 35.125,20.279", "24.271,-59.358 -24.271,-59.358 0.000,-40.558"),
-      "11": new Array("-102.812,-59.358 -39.271,-10.140 -30.000,-17.321 -28.416,-28.939", "0.000,118.717 10.854,39.079 0.000,34.641 -10.854,39.079", "28.416,-28.939 30.000,-17.321 39.271,-10.140 102.812,-59.358"),
-      "12L": new Array("-102.812,-59.358 -63.541,8.660 -39.271,-10.140", "0.000,118.717 39.271,50.698 10.854,39.079", "102.812,-59.358 24.271,-59.358 28.416,-28.939"),
-      "12R": new Array("63.541,8.660 102.812,-59.358 39.271,-10.140", "-102.812,-59.358 -28.416,-28.939 -24.271,-59.358", "-39.271,50.698 0.000,118.717 -10.854,39.079"),
-      "13": new Array("-39.271,50.698 -63.541,8.660 -205.623,118.717", "63.541,8.660 39.271,50.698 205.623,118.717", "-24.271,-59.358 24.271,-59.358 0.000,-237.433")
-    };
+  const regionPolys = {
+    "0": new Array("-15.000,8.660 15.000,8.660 0.000,-17.321"),
+    "1": new Array("-17.562,-10.140 -15.000,8.660 0.000,-17.321", "-15.000,8.660 0.000,20.279 15.000,8.660", "15.000,8.660 17.562,-10.140 0.000,-17.321"),
+    "2L": new Array("-15.000,8.660 -17.562,-10.140 -31.771,-4.330", "12.135,29.679 15.000,8.660 0.000,20.279", "19.635,-25.349 0.000,-17.321 17.562,-10.140"),
+    "2R": new Array("-19.635,-25.349 -17.562,-10.140 0.000,-17.321", "17.562,-10.140 15.000,8.660 31.771,-4.330", "-15.000,8.660 -12.135,29.679 0.000,20.279"),
+    "3L": new Array("-24.271,24.717 -12.135,29.679 -15.000,8.660", "-9.271,-33.378 -19.635,-25.349 0.000,-17.321", "33.541,8.660 31.771,-4.330 15.000,8.660"),
+    "3R": new Array("-31.771,-4.330 -33.541,8.660 -15.000,8.660", "12.135,29.679 24.271,24.717 15.000,8.660", "19.635,-25.349 9.271,-33.378 0.000,-17.321"),
+    "4": new Array("-30.000,-17.321 -31.771,-4.330 -17.562,-10.140 -19.635,-25.349", "0.000,34.641 12.135,29.679 0.000,20.279 -12.135,29.679", "31.771,-4.330 30.000,-17.321 19.635,-25.349 17.562,-10.140"),
+    "5": new Array("24.271,24.717 35.125,20.279 33.541,8.660 15.000,8.660", "-35.125,20.279 -24.271,24.717 -15.000,8.660 -33.541,8.660", "0.000,-40.558 -9.271,-33.378 0.000,-17.321 9.271,-33.378"),
+    "6L": new Array("12.135,29.679 0.000,34.641 10.854,39.079", "-31.771,-4.330 -30.000,-17.321 -39.271,-10.140", "30.000,-17.321 28.416,-28.939 19.635,-25.349"),
+    "6R": new Array("-28.416,-28.939 -30.000,-17.321 -19.635,-25.349", "-10.854,39.079 0.000,34.641 -12.135,29.679", "30.000,-17.321 31.771,-4.330 39.271,-10.140"),
+    "7L": new Array("-12.135,29.679 -24.271,24.717 -39.271,50.698", "-24.271,-59.358 -19.635,-25.349 -9.271,-33.378", "31.771,-4.330 33.541,8.660 63.541,8.660"),
+    "7R": new Array("24.271,24.717 12.135,29.679 39.271,50.698", "-63.541,8.660 -33.541,8.660 -31.771,-4.330", "24.271,-59.358 9.271,-33.378 19.635,-25.349"),
+    "8L": new Array("-63.541,8.660 -31.771,-4.330 -39.271,-10.140", "10.854,39.079 39.271,50.698 12.135,29.679", "28.416,-28.939 24.271,-59.358 19.635,-25.349"),
+    "8R": new Array("-24.271,-59.358 -28.416,-28.939 -19.635,-25.349", "-39.271,50.698 -10.854,39.079 -12.135,29.679", "63.541,8.660 39.271,-10.140 31.771,-4.330"),
+    "9L": new Array("-9.271,-33.378 0.000,-40.558 -24.271,-59.358", "-39.271,50.698 -24.271,24.717 -35.125,20.279", "35.125,20.279 63.541,8.660 33.541,8.660"),
+    "9R": new Array("35.125,20.279 24.271,24.717 39.271,50.698", "-63.541,8.660 -35.125,20.279 -33.541,8.660", "24.271,-59.358 0.000,-40.558 9.271,-33.378"),
+    "10": new Array("-63.541,8.660 -39.271,50.698 -35.125,20.279", "39.271,50.698 63.541,8.660 35.125,20.279", "24.271,-59.358 -24.271,-59.358 0.000,-40.558"),
+    "11": new Array("-102.812,-59.358 -39.271,-10.140 -30.000,-17.321 -28.416,-28.939", "0.000,118.717 10.854,39.079 0.000,34.641 -10.854,39.079", "28.416,-28.939 30.000,-17.321 39.271,-10.140 102.812,-59.358"),
+    "12L": new Array("-102.812,-59.358 -63.541,8.660 -39.271,-10.140", "0.000,118.717 39.271,50.698 10.854,39.079", "102.812,-59.358 24.271,-59.358 28.416,-28.939"),
+    "12R": new Array("63.541,8.660 102.812,-59.358 39.271,-10.140", "-102.812,-59.358 -28.416,-28.939 -24.271,-59.358", "-39.271,50.698 0.000,118.717 -10.854,39.079"),
+    "13": new Array("-39.271,50.698 -63.541,8.660 -205.623,118.717", "63.541,8.660 39.271,50.698 205.623,118.717", "-24.271,-59.358 24.271,-59.358 0.000,-237.433")
+  };
 
-    const regionKeys = new Array(
-      "0", "1", "2L", "2R", "3L", "3R", "4", "5", "6L", "6R",
-      "7L", "7R", "8L", "8R", "9L", "9R", "10", "11", "12L", "12R", "13"
-    );
+  const regionKeys = new Array(
+    "0", "1", "2L", "2R", "3L", "3R", "4", "5", "6L", "6R",
+    "7L", "7R", "8L", "8R", "9L", "9R", "10", "11", "12L", "12R", "13"
+  );
 
-    const shellRadii = new Array(20, 23, 35, 38, 38, 44, 44, 69, 69, 69, 69, 126, 126, 250);
+  const shellRadii = new Array(20, 23, 35, 38, 38, 44, 44, 69, 69, 69, 69, 126, 126, 250);
 
-    function parseFaceNotation(text) {
-      const clean = text.trim();
-      const unprimed = new Set();
-      const primed = new Set();
-      let maxShell = 0;
+  function parseFaceNotation(text) {
+    const clean = text.trim();
+    const unprimed = new Set();
+    const primed = new Set();
+    let maxShell = 0;
 
-      if (!clean || clean === "(none)") {
-        return { unprimed: unprimed, primed: primed, maxShell: 0 };
+    if (!clean || clean === "(none)") {
+      return { unprimed: unprimed, primed: primed, maxShell: 0 };
+    }
+
+    clean.split(/\s+/).forEach(function(tok) {
+      const isPrimed = tok.indexOf("'") !== -1;
+      const base = tok.replace(/'/g, "");
+      const num = parseInt(base, 10);
+      if (!isNaN(num) && num > maxShell) maxShell = num;
+
+      const target = isPrimed ? primed : unprimed;
+      if (base.endsWith("L") || base.endsWith("R")) {
+        target.add(base);
+      } else {
+        target.add(base);
+        target.add(base + "L");
+        target.add(base + "R");
       }
-
-      clean.split(/\s+/).forEach(function(tok) {
-        const isPrimed = tok.indexOf("'") !== -1;
-        const base = tok.replace(/'/g, "");
-        const num = parseInt(base, 10);
-        if (!isNaN(num) && num > maxShell) maxShell = num;
-
-        const target = isPrimed ? primed : unprimed;
-        if (base.endsWith("L") || base.endsWith("R")) {
-          target.add(base);
-        } else {
-          target.add(base);
-          target.add(base + "L");
-          target.add(base + "R");
-        }
-      });
-
-      return { unprimed: unprimed, primed: primed, maxShell: maxShell };
-    }
-
-    function buildDiagramSVG(parsed, isThumb) {
-      const idx = Math.min(parsed.maxShell, shellRadii.length - 1);
-      const extent = shellRadii.slice(idx, idx + 1).pop() || 25;
-      const strokeW = isThumb ? (extent / 40) : (extent / 140);
-      const lineW = isThumb ? (extent / 65) : (extent / 200);
-
-      const svgNS = "http://w3.org";
-      const svg = document.createElementNS(svgNS, "svg");
-      svg.setAttribute("viewBox", (-extent) + " " + (-extent) + " " + (extent * 2) + " " + (extent * 2));
-      svg.setAttribute("class", isThumb ? "diag-thumb" : "diag-modal-svg");
-
-      const regionsG = document.createElementNS(svgNS, "g");
-
-      regionKeys.forEach(function(regName) {
-        const shellNum = parseInt(regName, 10);
-        if (shellNum > parsed.maxShell) return;
-
-        let cls = "region-unused";
-        if (parsed.unprimed.has(regName)) cls = "region-unprimed";
-        else if (parsed.primed.has(regName)) cls = "region-primed";
-
-        const polyStrings = regionPolys[regName];
-        if (!polyStrings) return;
-
-        polyStrings.forEach(function(ptStr) {
-          const poly = document.createElementNS(svgNS, "polygon");
-          poly.setAttribute("points", ptStr);
-          poly.setAttribute("class", cls);
-          poly.setAttribute("stroke-width", strokeW.toFixed(2));
-          regionsG.appendChild(poly);
-        });
-      });
-      svg.appendChild(regionsG);
-
-      const linesG = document.createElementNS(svgNS, "g");
-      rawLines.forEach(function(lineStr) {
-        const parts = lineStr.split(",");
-        const line = document.createElementNS(svgNS, "line");
-        line.setAttribute("x1", parts.slice(0, 1).pop());
-        line.setAttribute("y1", parts.slice(1, 2).pop());
-        line.setAttribute("x2", parts.slice(2, 3).pop());
-        line.setAttribute("y2", parts.slice(3, 4).pop());
-        line.setAttribute("class", "grid-line");
-        line.setAttribute("stroke-width", lineW.toFixed(2));
-        linesG.appendChild(line);
-      });
-      svg.appendChild(linesG);
-
-      return svg;
-    }
-
-    const modal = document.getElementById("diagModal");
-    const modalTitle = document.getElementById("diagTitle");
-    const modalSub = document.getElementById("diagSubtitle");
-    const modalContainer = document.getElementById("diagFullContainer");
-
-    document.getElementById("diagClose").addEventListener("click", function() {
-      modal.classList.remove("open");
-    });
-    modal.addEventListener("click", function(e) {
-      if (e.target === modal) modal.classList.remove("open");
-    });
-    document.addEventListener("keydown", function(e) {
-      if (e.key === "Escape") modal.classList.remove("open");
     });
 
-    document.querySelectorAll("table tr").forEach(function(row) {
-      const cells = row.querySelectorAll("td");
-      if (cells.length < 5) return;
-      const cellNotation = cells.item(0).textContent.trim();
-      const faceNotation = cells.item(1).textContent.trim();
-      const linkCell = cells.item(4);
-
-      const parsed = parseFaceNotation(faceNotation);
-      const thumbSvg = buildDiagramSVG(parsed, true);
-      thumbSvg.setAttribute("title", "View diagram for " + cellNotation);
-
-      thumbSvg.addEventListener("click", function() {
-        modalTitle.textContent = "Stellation: " + cellNotation;
-        modalSub.textContent = "Visible Faces: " + faceNotation;
-        modalContainer.innerHTML = "";
-        modalContainer.appendChild(buildDiagramSVG(parsed, false));
-        modal.classList.add("open");
-      });
-
-      linkCell.innerHTML = "";
-      linkCell.appendChild(thumbSvg);
-    });
-  } catch (err) {
-    alert("Diagram script error: " + err.message);
+    return { unprimed: unprimed, primed: primed, maxShell: maxShell };
   }
+
+  function buildDiagramSVG(parsed, isThumb) {
+    const idx = Math.min(parsed.maxShell, shellRadii.length - 1);
+    const extent = shellRadii.slice(idx, idx + 1).pop() || 25;
+    const strokeW = isThumb ? (extent / 40) : (extent / 140);
+    const lineW = isThumb ? (extent / 65) : (extent / 200);
+
+    const svgNS = "http://w3.org";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("xmlns", svgNS);
+    svg.setAttribute("width", isThumb ? "52" : "420");
+    svg.setAttribute("height", isThumb ? "52" : "420");
+    svg.setAttribute("viewBox", (-extent) + " " + (-extent) + " " + (extent * 2) + " " + (extent * 2));
+    svg.setAttribute("class", isThumb ? "diag-thumb" : "diag-modal-svg");
+
+    const regionsG = document.createElementNS(svgNS, "g");
+
+    regionKeys.forEach(function(regName) {
+      const shellNum = parseInt(regName, 10);
+      if (shellNum > parsed.maxShell) return;
+
+      let cls = "region-unused";
+      if (parsed.unprimed.has(regName)) cls = "region-unprimed";
+      else if (parsed.primed.has(regName)) cls = "region-primed";
+
+      const polyStrings = Reflect.get(regionPolys, regName);
+      if (!polyStrings) return;
+
+      polyStrings.forEach(function(ptStr) {
+        const poly = document.createElementNS(svgNS, "polygon");
+        poly.setAttribute("points", ptStr);
+        poly.setAttribute("class", cls);
+        poly.setAttribute("stroke-width", strokeW.toFixed(2));
+        regionsG.appendChild(poly);
+      });
+    });
+    svg.appendChild(regionsG);
+
+    const linesG = document.createElementNS(svgNS, "g");
+    rawLines.forEach(function(lineStr) {
+      const parts = lineStr.split(",");
+      const line = document.createElementNS(svgNS, "line");
+      line.setAttribute("x1", parts.slice(0, 1).pop());
+      line.setAttribute("y1", parts.slice(1, 2).pop());
+      line.setAttribute("x2", parts.slice(2, 3).pop());
+      line.setAttribute("y2", parts.slice(3, 4).pop());
+      line.setAttribute("class", "grid-line");
+      line.setAttribute("stroke-width", lineW.toFixed(2));
+      linesG.appendChild(line);
+    });
+    svg.appendChild(linesG);
+
+    return svg;
+  }
+
+  const modal = document.getElementById("diagModal");
+  const modalTitle = document.getElementById("diagTitle");
+  const modalSub = document.getElementById("diagSubtitle");
+  const modalContainer = document.getElementById("diagFullContainer");
+
+  document.getElementById("diagClose").addEventListener("click", function() {
+    modal.classList.remove("open");
+  });
+  modal.addEventListener("click", function(e) {
+    if (e.target === modal) modal.classList.remove("open");
+  });
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") modal.classList.remove("open");
+  });
+
+  document.querySelectorAll("table tr").forEach(function(row) {
+    const cells = row.querySelectorAll("td");
+    if (cells.length < 5) return;
+    const cellNotation = cells.item(0).textContent.trim();
+    const faceNotation = cells.item(1).textContent.trim();
+    const linkCell = cells.item(4);
+
+    const parsed = parseFaceNotation(faceNotation);
+    const thumbSvg = buildDiagramSVG(parsed, true);
+    thumbSvg.setAttribute("title", "View diagram for " + cellNotation);
+
+    thumbSvg.addEventListener("click", function() {
+      modalTitle.textContent = "Stellation: " + cellNotation;
+      modalSub.textContent = "Visible Faces: " + faceNotation;
+      modalContainer.innerHTML = "";
+      modalContainer.appendChild(buildDiagramSVG(parsed, false));
+      modal.classList.add("open");
+    });
+
+    linkCell.innerHTML = "";
+    linkCell.appendChild(thumbSvg);
+  });
 });
 </script>
 
