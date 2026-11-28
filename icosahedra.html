@@ -1743,6 +1743,7 @@
     </div>
 
 <!-- Stellation Diagram Styles & Modal Viewer -->
+<!-- Stellation Diagram Styles & Modal Viewer -->
 <style>
   .diag-thumb {
     width: 48px;
@@ -1759,7 +1760,6 @@
     transform: scale(1.12);
     border-color: #0066cc;
   }
-  /* Modal overlay */
   .diag-modal {
     display: none;
     position: fixed;
@@ -1830,46 +1830,51 @@
   const d2 = 2 * d1;
   const d3 = r * (3 * phi + 2);
 
-  // Build the 18 stellation line segments (p1, p2) in base plane coordinates
-  const lines = [];
+  const lines = new Array();
   for (let rot = 0; rot < 360; rot += 120) {
-    const specs = [
-      [90 + rot, d0],
-      [270 + rot, d3],
-      [90 - alpha + rot, d1],
-      [90 + alpha + rot, d1],
-      [90 - beta + rot, d2],
-      [90 + beta + rot, d2]
-    ];
-    specs.forEach(([deg, dist]) => {
+    const specs = new Array(
+      new Array(90 + rot, d0),
+      new Array(270 + rot, d3),
+      new Array(90 - alpha + rot, d1),
+      new Array(90 + alpha + rot, d1),
+      new Array(90 - beta + rot, d2),
+      new Array(90 + beta + rot, d2)
+    );
+    specs.forEach(pair => {
+      const deg = pair.at(0);
+      const dist = pair.at(1);
       const rad = (deg * Math.PI) / 180;
       const nx = Math.cos(rad), ny = Math.sin(rad);
       const px = nx * dist, py = ny * dist;
       const dx = -ny, dy = nx;
-      lines.push({ nx, ny, dist, x1: px - dx * 250, y1: py - dy * 250, x2: px + dx * 250, y2: py + dy * 250 });
+      lines.push({
+        x1: px - dx * 250,
+        y1: py - dy * 250,
+        x2: px + dx * 250,
+        y2: py + dy * 250
+      });
     });
   }
 
-  // Exact polygon vertices for core regions (expandable with full 0..13 vertex map)
+  // Polygon coordinates stored as SVG points strings
   const regionPolys = {
-    "0": [
-      [[0, -17.3205], [15, 8.6603], [-15, 8.6603]]
-    ],
-    "1": [
-      [[-15, 8.6603], [15, 8.6603], [0, 20.2792]],
-      [[15, 8.6603], [0, -17.3205], [17.5623, -10.1396]],
-      [[0, -17.3205], [-15, 8.6603], [-17.5623, -10.1396]]
-    ]
+    "0": new Array(
+      "0,-17.3205 15,8.6603 -15,8.6603"
+    ),
+    "1": new Array(
+      "-15,8.6603 15,8.6603 0,20.2792",
+      "15,8.6603 0,-17.3205 17.5623,-10.1396",
+      "0,-17.3205 -15,8.6603 -17.5623,-10.1396"
+    )
   };
 
-  // Parse your table's Face Notation string (e.g. "0 5L' 6R 9L 12" -> Set of active regions)
   function parseFaceNotation(text) {
     const clean = text.trim();
     if (!clean || clean === "(none)") return new Set();
     const tokens = clean.split(/\s+/);
     const active = new Set();
     tokens.forEach(tok => {
-      const base = tok.replace(/'/g, ""); // strip prime (underside) marker
+      const base = tok.replace(/'/g, "");
       if (base.endsWith("L") || base.endsWith("R")) {
         active.add(base);
       } else {
@@ -1881,16 +1886,17 @@
     return active;
   }
 
-  // Determine the maximum radial extent so small stellations zoom in and large ones zoom out
+  const shellRadii = new Array(21, 24, 34, 42, 48, 56, 62, 72, 78, 86, 94, 102, 112, 124);
+
   function getMaxExtent(activeSet) {
-    if (activeSet.size === 0) return 22;
+    if (activeSet.size === 0) return 21;
     let maxShell = 0;
     activeSet.forEach(reg => {
       const num = parseInt(reg, 10);
       if (!isNaN(num) && num > maxShell) maxShell = num;
     });
-    const shellRadii =;
-    return shellRadii[Math.min(maxShell, shellRadii.length - 1)] || 75;
+    const idx = Math.min(maxShell, shellRadii.length - 1);
+    return shellRadii.at(idx) || 75;
   }
 
   function buildDiagramSVG(activeSet, isThumb) {
@@ -1909,11 +1915,9 @@
     const regionsG = document.createElementNS(svgNS, "g");
     let clipIdx = 0;
 
-    // Render regions up to the stellation's maximum extent
-    Object.entries(regionPolys).forEach(([regName, polys]) => {
+    Object.entries(regionPolys).forEach(([regName, polyStrings]) => {
       const isActive = activeSet.has(regName);
-      polys.forEach(pts => {
-        const ptStr = pts.map(p => p.join(",")).join(" ");
+      polyStrings.forEach(ptStr => {
         const clipId = `c-${isThumb ? "t" : "m"}-${Math.random().toString(36).slice(2, 7)}-${clipIdx++}`;
 
         const cp = document.createElementNS(svgNS, "clipPath");
@@ -1934,7 +1938,6 @@
     });
     svg.appendChild(regionsG);
 
-    // Add the 18 stellation lines clipped to the SVG viewBox
     const linesG = document.createElementNS(svgNS, "g");
     lines.forEach(l => {
       const line = document.createElementNS(svgNS, "line");
@@ -1951,7 +1954,6 @@
     return svg;
   }
 
-  // Modal wiring
   const modal = document.getElementById("diagModal");
   const modalTitle = document.getElementById("diagTitle");
   const modalSub = document.getElementById("diagSubtitle");
@@ -1961,13 +1963,13 @@
   modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") modal.classList.remove("open"); });
 
-  // Populate every row in .census-table automatically
-  document.querySelectorAll(".census-table tbody tr").forEach(row => {
+  // Targets any table's rows automatically
+  document.querySelectorAll("table tr").forEach(row => {
     const cells = row.querySelectorAll("td");
     if (cells.length < 5) return;
-    const cellNotation = cells[0].textContent.trim();
-    const faceNotation = cells[1].textContent.trim();
-    const linkCell = cells[4];
+    const cellNotation = cells.item(0).textContent.trim();
+    const faceNotation = cells.item(1).textContent.trim();
+    const linkCell = cells.item(4);
 
     const activeSet = parseFaceNotation(faceNotation);
     const thumbSvg = buildDiagramSVG(activeSet, true);
