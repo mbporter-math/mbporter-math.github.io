@@ -95,7 +95,7 @@
                     <th>Face Notation</th>
                     <th>Binary Combinations</th>
                     <th>Comments</th>
-                    <th>Link (under construction)</th>
+                    <th>Stellation Diagram</th>
                 </tr>
             </thead>
             <tbody>
@@ -1741,6 +1741,251 @@
             </tbody>
         </table>
     </div>
+
+<!-- Stellation Diagram Styles & Modal Viewer -->
+<style>
+  .diag-thumb {
+    width: 48px;
+    height: 48px;
+    cursor: pointer;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+    display: inline-block;
+    vertical-align: middle;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .diag-thumb:hover {
+    transform: scale(1.12);
+    border-color: #0066cc;
+  }
+  /* Modal overlay */
+  .diag-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .diag-modal.open {
+    display: flex;
+  }
+  .diag-modal-card {
+    background: #fff;
+    padding: 24px;
+    border-radius: 10px;
+    max-width: 540px;
+    width: 90%;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+  .diag-close {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    color: #555;
+    border: none;
+    background: none;
+  }
+  .diag-close:hover { color: #000; }
+  .diag-modal-svg {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    margin: 12px auto;
+    display: block;
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 6px;
+  }
+  .region-active { fill: #f5a623; stroke: #222; stroke-linejoin: miter; }
+  .region-inactive { fill: #e8f1fb; stroke: #888; stroke-linejoin: miter; }
+  .grid-line { stroke: #333; stroke-opacity: 0.35; pointer-events: none; }
+</style>
+
+<div id="diagModal" class="diag-modal" role="dialog" aria-modal="true">
+  <div class="diag-modal-card">
+    <button id="diagClose" class="diag-close" aria-label="Close">&times;</button>
+    <h3 id="diagTitle" style="margin: 0 0 6px 0;"></h3>
+    <p id="diagSubtitle" style="margin: 0 0 10px 0; color: #555; font-family: monospace;"></p>
+    <div id="diagFullContainer"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const r = 15 / Math.sqrt(3);
+  const phi = (1 + Math.sqrt(5)) / 2;
+  const alpha = Math.atan(Math.sqrt(3 / 5)) * (180 / Math.PI);
+  const beta = 60 - alpha;
+
+  const d0 = r;
+  const d1 = r * (phi + 1) / Math.sqrt(2);
+  const d2 = 2 * d1;
+  const d3 = r * (3 * phi + 2);
+
+  // Build the 18 stellation line segments (p1, p2) in base plane coordinates
+  const lines = [];
+  for (let rot = 0; rot < 360; rot += 120) {
+    const specs = [
+      [90 + rot, d0],
+      [270 + rot, d3],
+      [90 - alpha + rot, d1],
+      [90 + alpha + rot, d1],
+      [90 - beta + rot, d2],
+      [90 + beta + rot, d2]
+    ];
+    specs.forEach(([deg, dist]) => {
+      const rad = (deg * Math.PI) / 180;
+      const nx = Math.cos(rad), ny = Math.sin(rad);
+      const px = nx * dist, py = ny * dist;
+      const dx = -ny, dy = nx;
+      lines.push({ nx, ny, dist, x1: px - dx * 250, y1: py - dy * 250, x2: px + dx * 250, y2: py + dy * 250 });
+    });
+  }
+
+  // Exact polygon vertices for core regions (expandable with full 0..13 vertex map)
+  const regionPolys = {
+    "0": [
+      [[0, -17.3205], [15, 8.6603], [-15, 8.6603]]
+    ],
+    "1": [
+      [[-15, 8.6603], [15, 8.6603], [0, 20.2792]],
+      [[15, 8.6603], [0, -17.3205], [17.5623, -10.1396]],
+      [[0, -17.3205], [-15, 8.6603], [-17.5623, -10.1396]]
+    ]
+  };
+
+  // Parse your table's Face Notation string (e.g. "0 5L' 6R 9L 12" -> Set of active regions)
+  function parseFaceNotation(text) {
+    const clean = text.trim();
+    if (!clean || clean === "(none)") return new Set();
+    const tokens = clean.split(/\s+/);
+    const active = new Set();
+    tokens.forEach(tok => {
+      const base = tok.replace(/'/g, ""); // strip prime (underside) marker
+      if (base.endsWith("L") || base.endsWith("R")) {
+        active.add(base);
+      } else {
+        active.add(base);
+        active.add(base + "L");
+        active.add(base + "R");
+      }
+    });
+    return active;
+  }
+
+  // Determine the maximum radial extent so small stellations zoom in and large ones zoom out
+  function getMaxExtent(activeSet) {
+    if (activeSet.size === 0) return 22;
+    let maxShell = 0;
+    activeSet.forEach(reg => {
+      const num = parseInt(reg, 10);
+      if (!isNaN(num) && num > maxShell) maxShell = num;
+    });
+    const shellRadii =;
+    return shellRadii[Math.min(maxShell, shellRadii.length - 1)] || 75;
+  }
+
+  function buildDiagramSVG(activeSet, isThumb) {
+    const extent = getMaxExtent(activeSet);
+    const strokeW = isThumb ? (extent / 35) : (extent / 130);
+    const lineW = isThumb ? (extent / 55) : (extent / 180);
+
+    const svgNS = "http://w3.org";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", `${-extent} ${-extent} ${extent * 2} ${extent * 2}`);
+    svg.setAttribute("class", isThumb ? "diag-thumb" : "diag-modal-svg");
+
+    const defs = document.createElementNS(svgNS, "defs");
+    svg.appendChild(defs);
+
+    const regionsG = document.createElementNS(svgNS, "g");
+    let clipIdx = 0;
+
+    // Render regions up to the stellation's maximum extent
+    Object.entries(regionPolys).forEach(([regName, polys]) => {
+      const isActive = activeSet.has(regName);
+      polys.forEach(pts => {
+        const ptStr = pts.map(p => p.join(",")).join(" ");
+        const clipId = `c-${isThumb ? "t" : "m"}-${Math.random().toString(36).slice(2, 7)}-${clipIdx++}`;
+
+        const cp = document.createElementNS(svgNS, "clipPath");
+        cp.setAttribute("id", clipId);
+        cp.setAttribute("clipPathUnits", "userSpaceOnUse");
+        const cpPoly = document.createElementNS(svgNS, "polygon");
+        cpPoly.setAttribute("points", ptStr);
+        cp.appendChild(cpPoly);
+        defs.appendChild(cp);
+
+        const poly = document.createElementNS(svgNS, "polygon");
+        poly.setAttribute("points", ptStr);
+        poly.setAttribute("clip-path", `url(#${clipId})`);
+        poly.setAttribute("class", isActive ? "region-active" : "region-inactive");
+        poly.setAttribute("stroke-width", (strokeW * 2).toFixed(2));
+        regionsG.appendChild(poly);
+      });
+    });
+    svg.appendChild(regionsG);
+
+    // Add the 18 stellation lines clipped to the SVG viewBox
+    const linesG = document.createElementNS(svgNS, "g");
+    lines.forEach(l => {
+      const line = document.createElementNS(svgNS, "line");
+      line.setAttribute("x1", l.x1.toFixed(2));
+      line.setAttribute("y1", l.y1.toFixed(2));
+      line.setAttribute("x2", l.x2.toFixed(2));
+      line.setAttribute("y2", l.y2.toFixed(2));
+      line.setAttribute("class", "grid-line");
+      line.setAttribute("stroke-width", lineW.toFixed(2));
+      linesG.appendChild(line);
+    });
+    svg.appendChild(linesG);
+
+    return svg;
+  }
+
+  // Modal wiring
+  const modal = document.getElementById("diagModal");
+  const modalTitle = document.getElementById("diagTitle");
+  const modalSub = document.getElementById("diagSubtitle");
+  const modalContainer = document.getElementById("diagFullContainer");
+
+  document.getElementById("diagClose").addEventListener("click", () => modal.classList.remove("open"));
+  modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") modal.classList.remove("open"); });
+
+  // Populate every row in .census-table automatically
+  document.querySelectorAll(".census-table tbody tr").forEach(row => {
+    const cells = row.querySelectorAll("td");
+    if (cells.length < 5) return;
+    const cellNotation = cells[0].textContent.trim();
+    const faceNotation = cells[1].textContent.trim();
+    const linkCell = cells[4];
+
+    const activeSet = parseFaceNotation(faceNotation);
+    const thumbSvg = buildDiagramSVG(activeSet, true);
+    thumbSvg.setAttribute("title", `View diagram for ${cellNotation}`);
+
+    thumbSvg.addEventListener("click", () => {
+      modalTitle.textContent = `Stellation: ${cellNotation}`;
+      modalSub.textContent = `Visible Faces: ${faceNotation}`;
+      modalContainer.innerHTML = "";
+      modalContainer.appendChild(buildDiagramSVG(activeSet, false));
+      modal.classList.add("open");
+    });
+
+    linkCell.innerHTML = "";
+    linkCell.appendChild(thumbSvg);
+  });
+})();
+</script>
 
 </body>
 </html>
