@@ -1,33 +1,188 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Extremal Graph Theory &amp; Turán Numbers</title>
-    
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.0/dist/katex.min.css" crossorigin="anonymous">
-
-    <!-- The loading of KaTeX is deferred to speed up page rendering -->
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.0/dist/katex.min.js" crossorigin="anonymous"></script>
-
-    <!-- To automatically render math in text elements, include the auto-render extension: -->
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.0/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
-            
-    <style>
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
-            line-height: 1.7; 
-            max-width: 800px; 
-            margin: 40px auto; 
-            padding: 0 20px; 
-            color: #333; 
-        }
-        h1 { color: #111; border-bottom: 1px solid #eee; padding-bottom: 10px; }
-        h3 { color: #222; margin-top: 30px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Name — Mathematics</title>
+  <style>
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.6;
+      color: #222;
+      max-width: 820px;
+      margin: 2rem auto;
+      padding: 0 1.25rem;
+      background: #fdfdfd;
+    }
+    header {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+      border-bottom: 2px solid #333;
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    header img {
+      width: 140px;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      background: #eee;
+    }
+    h1 { margin: 0 0 0.4rem 0; font-size: 1.9rem; }
+    h2 {
+      font-size: 1.3rem;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 0.25rem;
+      margin-top: 2rem;
+    }
+    nav {
+      margin-bottom: 1.5rem;
+      font-family: system-ui, sans-serif;
+      font-size: 0.92rem;
+    }
+    nav a {
+      margin-right: 1rem;
+      color: #0055aa;
+      text-decoration: none;
+    }
+    nav a:hover { text-decoration: underline; }
+    ul { padding-left: 1.3rem; }
+    li { margin-bottom: 0.5rem; }
+    a { color: #0055aa; }
+    .meta { color: #555; font-size: 0.95rem; }
+    .contact-btn {
+      font-family: system-ui, sans-serif;
+      font-size: 0.88rem;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid #ddd;
+      font-size: 0.85rem;
+      color: #666;
+    }
+  </style>
 </head>
 <body>
-    <a href="icosahedra.html">View my list of Icosahedral Stellations</a>
+
+  <!-- 1. PERSONAL INFO & BIO -->
+  <header>
+    <img src="photo.jpg" alt="Your Name">
+    <div>
+      <h1>Your Name</h1>
+      <p style="margin: 0 0 0.6rem 0;">
+        Short bio goes here—a few sentences about your mathematical interests, teaching, and background.
+      </p>
+      <p class="meta" style="margin: 0 0 0.6rem 0;">
+        <strong>Education:</strong> Ph.D. in Mathematics, University Name (Year)<br>
+        <strong>Employment:</strong> Role / Title, Institution or Company
+      </p>
+      <div>
+        <button class="contact-btn" id="revealEmail">Show Contact Email</button>
+        <span id="emailSlot" class="meta" style="margin-left: 8px;"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- QUICK NAVIGATION -->
+  <nav>
+    <a href="#novel">Novel Math</a>
+    <a href="#big-proofs">Big Proofs</a>
+    <a href="#ai-math">AI &amp; Math</a>
+    <a href="#learned">Things I've Learned</a>
+    <a href="#students">For Students</a>
+    <a href="#recreational">Recreational Math</a>
+    <a href="#faith">Faith</a>
+  </nav>
+
+  <!-- 2. NOVEL IDEAS -->
+  <section id="novel">
+    <h2>Novel Ideas &amp; Explorations</h2>
+    <ul>
+      <li>
+        <a href="icosahedra.html"><strong>Icosahedral Stellations</strong></a> — Interactive census of all 205 icosahedral stellations with 2D stellation diagrams and 3D models.
+      </li>
+      <!-- Add new novel projects here -->
+    </ul>
+  </section>
+
+  <!-- 3. UNDERSTANDING BIG PROOFS -->
+  <section id="big-proofs">
+    <h2>Understanding Big Proofs</h2>
+    <ul>
+      <li><strong>Fermat's Last Theorem</strong> — Notes and exposition on modularity, elliptic curves, and the structure of the proof. <em>(Coming soon)</em></li>
+      <li><strong>The Riemann Hypothesis</strong> — Exploring analytic continuation, zeta zeros, and prime distributions. <em>(Coming soon)</em></li>
+    </ul>
+  </section>
+
+  <!-- 4. AI AND MATHEMATICS -->
+  <section id="ai-math">
+    <h2>AI &amp; Mathematics</h2>
+    <ul>
+      <li><strong>Thoughts on AI and Mathematical Reasoning</strong> — Notes on formalization, proof assistants, and using AI as a mathematical tool. <em>(Coming soon)</em></li>
+    </ul>
+  </section>
+
+  <!-- 5. INTERESTING THINGS I'VE LEARNED -->
+  <section id="learned">
+    <h2>Interesting Things I've Learned</h2>
+    <ul>
+      <li><strong>The Snake Lemma</strong> — A clean, step-by-step diagram chase and why it works. <em>(Coming soon)</em></li>
+    </ul>
+  </section>
+
+  <!-- 6. FOR STUDENTS: CHALLENGING PROBLEMS -->
+  <section id="students">
+    <h2>For Students: Solutions to Difficult Problems</h2>
+    <ul>
+      <li><strong>Selected Problem Solutions</strong> — Worked solutions and problem-solving strategies encountered over years of teaching. <em>(Coming soon)</em></li>
+    </ul>
+  </section>
+
+  <!-- 7. RECREATIONAL MATHEMATICS -->
+  <section id="recreational">
+    <h2>Recreational Mathematics</h2>
+    <ul>
+      <li><strong>Puzzles, Polyhedra &amp; Curiosities</strong> — Fun mathematical diversions and visual experiments. <em>(Coming soon)</em></li>
+    </ul>
+  </section>
+
+  <!-- 8. CHRISTIAN FAITH -->
+  <section id="faith">
+    <h2>Faith &amp; Reflections</h2>
+    <ul>
+      <li><strong>Reflections on Christian Faith</strong> — Personal thoughts on faith, mathematics, and life. <em>(Coming soon)</em></li>
+    </ul>
+  </section>
+
+  <!-- UNPUBLISHED / WORK-IN-PROGRESS NOTES (Hidden from visitors; edit locally before publishing)
+  <section id="drafts">
+    <h2>Work in Progress</h2>
+    <ul>
+      <li>Idea 1...</li>
+      <li>Idea 2...</li>
+    </ul>
+  </section>
+  -->
+
+  <footer>
+    Last updated: November 2026
+  </footer>
+
+  <!-- Bot-resistant email reveal -->
+  <script>
+    document.getElementById("revealEmail").addEventListener("click", function() {
+      const user = "yourname";
+      const domain = "example.com";
+      const addr = user + "@" + domain;
+      document.getElementById("emailSlot").innerHTML = '<a href="mailto:' + addr + '">' + addr + '</a>';
+      this.style.display = "none";
+    });
+  </script>
 
 </body>
 </html>
