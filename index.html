@@ -15,20 +15,25 @@
       background: #fdfdfd;
     }
     header {
-      display: flex;
-      gap: 1.5rem;
-      align-items: flex-start;
       border-bottom: 2px solid #333;
       padding-bottom: 1.5rem;
       margin-bottom: 1.5rem;
     }
-    header img {
+    .header-top {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+    .header-top img {
       width: 140px;
-      height: 140px;
-      object-fit: cover;
+      height: auto;
       border-radius: 6px;
       border: 1px solid #ccc;
       background: #eee;
+    }
+    .bio {
+      margin: 0;
     }
     h1 { margin: 0 0 0.4rem 0; font-size: 1.9rem; }
     h2 {
@@ -43,13 +48,13 @@
       font-size: 0.92rem;
     }
     nav a {
-      margin-right: 1rem;
+      margin-right: 1.25rem;
       color: #0055aa;
       text-decoration: none;
     }
     nav a:hover { text-decoration: underline; }
     ul { padding-left: 1.3rem; }
-    li { margin-bottom: 0.5rem; }
+    li { margin-bottom: 0.55rem; }
     a { color: #0055aa; }
     .meta { color: #555; font-size: 0.95rem; }
     .contact-btn {
@@ -69,24 +74,25 @@
 </head>
 <body>
 
-  <!-- 1. PERSONAL INFO & BIO -->
+  <!-- PERSONAL INFO & BIO -->
   <header>
-    <img src="photo_400x430.jpg" alt="Michael Porter">
-    <div>
-      <h1>Michael Porter</h1>
-      <p class="meta" style="margin: 0 0 0.6rem 0;">
-        <strong>Education:</strong> Ph.D. in Mathematics, University of California, Irvine (2018)<br>
-        <strong>Employment:</strong> Lecturer, California State University, Long Beach
-      </p>
+    <div class="header-top">
+      <img src="photo_400x430.jpg" alt="Michael Porter">
       <div>
-        <button class="contact-btn" id="revealEmail">Show Contact Email</button>
-        <span id="emailSlot" class="meta" style="margin-left: 8px;"></span>
+        <h1>Michael Porter</h1>
+        <p class="meta" style="margin: 0 0 0.6rem 0;">
+          <strong>Education:</strong> Ph.D. in Mathematics, University of California, Irvine (2018)<br>
+          <strong>Employment:</strong> Lecturer, California State University, Long Beach
+        </p>
+        <div>
+          <button class="contact-btn" id="revealEmail">Show Contact Email</button>
+          <span id="emailSlot" class="meta" style="margin-left: 8px;"></span>
+        </div>
       </div>
-      <p style="margin: 0 0 0.6rem 0;">
-        I’m a Lecturer in Mathematics at California State University, Long Beach, specializing in extremal graph theory and discrete geometry. Before earning my Ph.D., 
-        I trained and worked as an electrical engineer, designing integrated circuits.
-      </p>
     </div>
+    <p class="bio">
+      I'm a Lecturer in Mathematics at California State University, Long Beach, specializing in extremal graph theory and discrete geometry. Before earning my Ph.D., I trained and worked as an electrical engineer, designing integrated circuits.
+    </p>
   </header>
 
   <!-- QUICK NAVIGATION -->
