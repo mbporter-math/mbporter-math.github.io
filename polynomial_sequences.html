@@ -79,7 +79,7 @@
   </p>
 
   <div class="step-box">
-    <strong>Step 1: Find the degree and leading term (\(n^3\)).</strong>
+    <strong>Step 1: Find the degree and leading term.</strong>
     <p>Compute successive differences until a row becomes constant:</p>
     \[\begin{array}{ccccccccccccc}
       2 & & 17 & & 66 & & 161 & & 314 & & 537 & & 842 \\
@@ -94,9 +94,9 @@
   </div>
 
   <div class="step-box">
-    <strong>Step 2: Subtract \(2n^3\) and find the quadratic term (\(n^2\)).</strong>
+    <strong>Step 2: Subtract \(2n^3\) and find the quadratic term.</strong>
     <p>Subtract \(2n^3\) (\(2, 16, 54, 128, 250\)) from the original sequence for \(n = 1, 2, 3, 4, 5\):</p>
-    \[\begin{array}{ccccccccc}
+    \[\begin{array}{ccccc}
       0 & & 1 & & 12 & & 33 & & 64 \\
       & 1 & & 11 & & 21 & & 31 & \\
       & & \mathbf{10} & & \mathbf{10} & & \mathbf{10} & &
@@ -108,9 +108,12 @@
   </div>
 
   <div class="step-box">
-    <strong>Step 3: Subtract \(5n^2\) and read off the linear and constant terms.</strong>
+    <strong>Step 3: Subtract \(5n^2\) and find linear and constant terms.</strong>
     <p>Subtract \(5n^2\) (\(5, 20, 45, 80, 125\)) from the remaining sequence \(0, 1, 12, 33, 64\):</p>
-    \[-5,\; -19,\; -33,\; -47,\; -61\]
+    \[\begin{array}{ccccccccc}
+      -5 & & -19 & & -33 & & -47 & & -61 \\
+      & \mathbf(-14) & & \mathbf(-14) & & \mathbf(-14) & & \mathbf(-14) &
+    \end{array}\]
     <p>
       This is an arithmetic sequence with common difference \(-14\). Stepping backward one term to \(n = 0\) gives \(-5 - (-14) = 9\), so the remaining linear part is \(\mathbf{-14n + 9}\).
     </p>
@@ -124,24 +127,61 @@
   <h2>Practice Problems</h2>
   <ol>
     <li>
-      Find a polynomial formula for \(4,\; 11,\; 24,\; 43,\; 68,\; 99,\; \dots\) (\(n \ge 1\)).
+      Find a polynomial formula for the sequence (\(n \ge 1\)):
+      \[5,\; 12,\; 25,\; 50,\; 93,\; 160,\; \dots\]
       <details>
         <summary>Show Solution</summary>
-        <p>First differences: \(7, 13, 19, 25, 31\). Constant 2nd difference: \(6 \implies c_2 = \frac{6}{2!} = 3\). Subtracting \(3n^2\) (\(3, 12, 27, 48\)) leaves \(1, -1, -3, -5\), which is \(-2n + 3\). Thus \(a_n = 3n^2 - 2n + 3\).</p>
+        <p>
+          <strong>Step 1 (Cubic):</strong> First differences are \(7, 13, 25, 43, 67\); second differences are \(6, 12, 18, 24\); constant third difference is \(6 \implies c_3 = \frac{6}{3!} = 1\) (term: \(n^3\)).
+        </p>
+        <p>
+          <strong>Step 2 (Quadratic):</strong> Subtracting \(n^3\) (\(1, 8, 27, 64, 125\)) leaves \(4, 4, -2, -14, -32\). First differences are \(0, -6, -12, -18\); constant second difference is \(-6 \implies c_2 = \frac{-6}{2!} = -3\) (term: \(-3n^2\)).
+        </p>
+        <p>
+          <strong>Step 3 (Linear):</strong> Subtracting \(-3n^2\) (\(-3, -12, -27, -48\)) from \(4, 4, -2, -14\) leaves \(7, 16, 25, 34\), which is \(9n - 2\).
+        </p>
+        <p>
+          <strong>Answer:</strong> \(a_n = n^3 - 3n^2 + 9n - 2\).
+        </p>
       </details>
     </li>
+
     <li>
-      Find a polynomial formula for \(0,\; 1,\; 8,\; 27,\; 64,\; 125,\; \dots\) (\(n \ge 1\)).
+      Find a polynomial formula for the sequence (\(n \ge 1\)):
+      \[4,\; 21,\; 102,\; 313,\; 744,\; 1509,\; 2746,\; \dots\]
       <details>
         <summary>Show Solution</summary>
-        <p>Constant 3rd difference: \(6 \implies c_3 = \frac{6}{3!} = 1\). Subtracting \(n^3\) (\(1, 8, 27, 64\)) leaves \(-1, -7, -19, -37\), which has constant 2nd difference \(-6 \implies c_2 = -3\). Continuing gives \(a_n = (n-1)^3 = n^3 - 3n^2 + 3n - 1\).</p>
+        <p>
+          <strong>Step 1 (Quartic):</strong> Taking successive differences reaches a constant fourth difference of \(48 \implies c_4 = \frac{48}{4!} = \frac{48}{24} = 2\) (term: \(2n^4\)).
+        </p>
+        <p>
+          <strong>Step 2 (Cubic):</strong> Subtracting \(2n^4\) (\(2, 32, 162, 512, 1250\)) leaves \(2, -11, -60, -199, -506\), which has constant third difference \(-24 \implies c_3 = \frac{-24}{3!} = -4\) (term: \(-4n^3\)).
+        </p>
+        <p>
+          <strong>Step 3 (Quadratic &amp; Linear):</strong> Subtracting \(-4n^3\) (\(-4, -32, -108, -256\)) leaves \(6, 21, 48, 87\), which has constant second difference \(12 \implies c_2 = \frac{12}{2!} = 6\) (term: \(6n^2\)). Subtracting \(6n^2\) (\(6, 24, 54, 96\)) leaves \(0, -3, -6, -9\), which is \(-3n + 3\).
+        </p>
+        <p>
+          <strong>Answer:</strong> \(a_n = 2n^4 - 4n^3 + 6n^2 - 3n + 3\).
+        </p>
       </details>
     </li>
+
     <li>
-      Does \(1,\; 2,\; 4,\; 8,\; 16,\; 32,\; \dots\) come from a polynomial?
+      Find a polynomial formula for the sequence (\(n \ge 1\)):
+      \[3,\; 34,\; 243,\; 1020,\; 3115,\; 7758,\; 16779,\; \dots\]
       <details>
         <summary>Show Solution</summary>
-        <p>No—every row of successive differences reproduces \(1, 2, 4, 8, 16, \dots\) and never becomes constant, confirming \(a_n = 2^{n-1}\) grows faster than any polynomial.</p>
+        <p>
+          <strong>Step 1 (Quintic):</strong> Taking successive differences reaches a constant fifth difference of \(120 \implies c_5 = \frac{120}{5!} = \frac{120}{120} = 1\) (term: \(n^5\)).
+        </p>
+        <p>
+          <strong>Step 2 (Lower terms):</strong> Subtracting \(n^5\) (\(1, 32, 243, 1024, 3125, 7776\)) from the original sequence immediately leaves:
+          \[2,\; 2,\; 0,\; -4,\; -10,\; -18\]
+          This reduced sequence has first differences \(0, -2, -4, -6, -8\) and constant second difference \(-2 \implies c_2 = \frac{-2}{2!} = -1\) (term: \(-n^2\)). Subtracting \(-n^2\) (\(-1, -4, -9, -16\)) leaves \(3, 6, 9, 12\), which is \(3n\).
+        </p>
+        <p>
+          <strong>Answer:</strong> \(a_n = n^5 - n^2 + 3n\).
+        </p>
       </details>
     </li>
   </ol>
