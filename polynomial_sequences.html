@@ -66,7 +66,7 @@
 
   <h2>The Method of Successive Differences</h2>
   <p>
-    Taking successive differences \(\Delta a_n = a_{n+1} - a_n\) lowers the degree of a polynomial by \(1\), since the leading term of \(P(n+1)\) is \(c_d n^d\), which is the same as the leading term of \(P(n)\).  The leading term of the difference is \(dn^{d-1}\).  So if \(P(n)\) has degree \(d\) with leading term \(c_d n^d\), then after \(d\) rounds of differences, every entry in the \(d\)-th row is constant and equal to \(d! \, c_d\).
+    Taking successive differences \(\Delta a_n = a_{n+1} - a_n\) lowers the degree of a polynomial by \(1\), since the leading term of \(P(n+1)\) is \(c_d n^d\), which is the same as the leading term of \(P(n)\).  The leading term of the difference is \(dc_dn^{d-1}\).  So if \(P(n)\) has degree \(d\) with leading term \(c_d n^d\), then after \(d\) rounds of differences, every entry in the \(d\)-th row is constant and equal to \(d! \, c_d\).
   </p>
   <p>
     Once we find the leading term \(c_d n^d\), we simply subtract \(c_d n^d\) from each term of the original sequence to leave a polynomial of degree \(d - 1\), and repeat the process until we reach a linear sequence.
@@ -96,7 +96,7 @@
   <div class="step-box">
     <strong>Step 2: Subtract \(2n^3\) and find the quadratic term.</strong>
     <p>Subtract \(2n^3\) (\(2, 16, 54, 128, 250\)) from the original sequence for \(n = 1, 2, 3, 4, 5\):</p>
-    \[\begin{array}{ccccc}
+    \[\begin{array}{ccccccccc}
       0 & & 1 & & 12 & & 33 & & 64 \\
       & 1 & & 11 & & 21 & & 31 & \\
       & & \mathbf{10} & & \mathbf{10} & & \mathbf{10} & &
